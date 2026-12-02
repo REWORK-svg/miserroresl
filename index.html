@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Errores I — Para Adri</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tipografía editorial formal (Cormorant Garamond) + manuscrita caligráfica (Caveat + Dancing Script) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=Dancing+Script:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-page: #FFFFFF;
+            --env-base: #F2F3F5;
+            --env-side-left: #E6E8EC;
+            --env-side-right: #E2E4E9;
+            --env-bottom: #DCDEE4;
+            --env-border: #CFD2D9;
+            --env-flap-top: #B8BCC6;
+            --env-flap-bottom: #AEB3BE;
+            --seal-bg: #959AA6;
+            --seal-shadow: #7D828E;
+            --text-primary: #333740;
+            --text-secondary: #6E7480;
+            --paper-border: #E5E7EB;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .font-editorial {
+            font-family: 'Dancing Script', 'Caveat', cursive;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        .font-formal-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.14em;
+        }
+
+        /* Escena principal centrada */
+        .viewport-stage {
+            position: relative;
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            perspective: 1600px;
+            background-color: var(--bg-page);
+        }
+
+        /* Indicador superior minimalista */
+        .top-hint {
+            position: absolute;
+            top: clamp(1.5rem, 5vh, 3rem);
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+            z-index: 5;
+            width: 90%;
+        }
+
+        .stage-opened .top-hint {
+            opacity: 0;
+            transform: translate(-50%, -12px);
+            pointer-events: none;
+        }
+
+        /* Contenedor del sobre con perspectiva realista */
+        .envelope-assembly {
+            position: relative;
+            width: min(92vw, 480px);
+            aspect-ratio: 1.54 / 1;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+            z-index: 10;
+        }
+
+        .envelope-assembly:hover:not(.is-opened) {
+            transform: translateY(-5px);
+        }
+
+        /* Cuando se abre, el sobre se desplaza suavemente hacia la base de la pantalla */
+        .stage-opened .envelope-assembly {
+            transform: translateY(34vh) scale(0.88);
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        /* Sombra de estudio fotográfico bajo el sobre */
+        .studio-shadow {
+            position: absolute;
+            bottom: -18px;
+            left: 6%;
+            right: 6%;
+            height: 26px;
+            background: radial-gradient(ellipse at center, rgba(51, 55, 64, 0.14) 0%, rgba(51, 55, 64, 0.04) 55%, transparent 78%);
+            filter: blur(5px);
+            transition: transform 0.6s ease, opacity 0.6s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .envelope-assembly:hover:not(.is-opened) .studio-shadow {
+            transform: scaleX(0.95) translateY(4px);
+            opacity: 0.75;
+        }
+
+        /* Cuerpo trasero del sobre (Gris perla muy claro #F2F3F5) */
+        .envelope-body {
+            position: absolute;
+            inset: 0;
+            background-color: var(--env-base);
+            border: 1px solid var(--env-border);
+            border-radius: 12px;
+            box-shadow: 0 12px 32px -10px rgba(51, 55, 64, 0.08);
+            z-index: 1;
+        }
+
+        /* Tarjeta interior que emerge inicialmente */
+        .card-preview {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            bottom: 5%;
+            height: 88%;
+            background-color: #FFFFFF;
+            border: 1px solid var(--paper-border);
+            border-radius: 8px;
+            padding: 1.5rem 1.75rem;
+            box-shadow: 0 4px 16px rgba(51, 55, 64, 0.05);
+            z-index: 2;
+            transition: transform 0.8s cubic-bezier(0.34, 1.28, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .envelope-assembly.is-opened .card-preview {
+            transform: translateY(-55%);
+        }
+
+        /* Solapas laterales e inferior del sobre */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            z-index: 3;
+            pointer-events: none;
+            border: 1px solid var(--env-border);
+        }
+
+        /* Solapa izquierda (#E6E8EC) */
+        .flap-left {
+            position: absolute;
+            inset: 0;
+            background-color: var(--env-side-left);
+            clip-path: polygon(0 0, 53% 52%, 0 100%);
+        }
+
+        /* Solapa derecha (#E2E4E9) */
+        .flap-right {
+            position: absolute;
+            inset: 0;
+            background-color: var(--env-side-right);
+            clip-path: polygon(100% 0, 47% 52%, 100% 100%);
+        }
+
+        /* Línea sutil de pliegue en solapas laterales */
+        .pocket-creases {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Solapa inferior (#DCDEE4) */
+        .flap-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #E1E3E8 0%, var(--env-bottom) 100%);
+            clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+            filter: drop-shadow(0 -2px 5px rgba(51, 55, 64, 0.05));
+        }
+
+        /* Destinatario impreso sutilmente en la esquina inferior izquierda */
+        .envelope-recipient {
+            position: absolute;
+            bottom: 12%;
+            left: 8%;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* Solapa superior de cierre (gris medio-suave más definido #B8BCC6 -> #AEB3BE) */
+        .flap-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58%;
+            background: linear-gradient(180deg, var(--env-flap-top) 0%, var(--env-flap-bottom) 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 96%);
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.35s;
+            z-index: 5;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            filter: drop-shadow(0 5px 10px rgba(51, 55, 64, 0.11));
+        }
+
+        .envelope-assembly.is-opened .flap-top {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Sello de lacre circular minimalista en gris pizarra medio (#959AA6) con letra E */
+        .wax-seal-btn {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 32% 28%, #A6ABB6 0%, var(--seal-bg) 62%, var(--seal-shadow) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            box-shadow:
+                0 6px 14px rgba(51, 55, 64, 0.18),
+                inset 0 2px 4px rgba(255, 255, 255, 0.45),
+                inset 0 -2px 5px rgba(51, 55, 64, 0.22);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease, box-shadow 0.3s ease;
+        }
+
+        .wax-seal-btn::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+        }
+
+        .envelope-assembly:hover:not(.is-opened) .wax-seal-btn {
+            transform: translate(-50%, -52%) scale(1.06);
+            box-shadow:
+                0 10px 20px rgba(51, 55, 64, 0.22),
+                inset 0 2px 4px rgba(255, 255, 255, 0.55);
+        }
+
+        .envelope-assembly.is-opened .wax-seal-btn {
+            opacity: 0;
+            transform: translate(-50%, -85%) scale(0.75);
+            pointer-events: none;
+        }
+
+        /* Indicación inferior bajo el sobre */
+        .bottom-prompt {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            z-index: 5;
+        }
+
+        .stage-opened .bottom-prompt {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+
+        /* Contenedor del pliego expandido para lectura */
+        .letter-reader-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.85rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+        }
+
+        @media (min-width: 640px) {
+            .letter-reader-layer {
+                padding: 1.75rem;
+            }
+        }
+
+        .stage-opened .letter-reader-layer {
+            pointer-events: auto;
+            opacity: 1;
+        }
+
+        .letter-document {
+            width: 100%;
+            max-width: 720px;
+            height: 90dvh;
+            max-height: 860px;
+            background-color: #FFFFFF;
+            border: 1px solid var(--paper-border);
+            border-radius: 16px;
+            box-shadow:
+                0 24px 60px -12px rgba(51, 55, 64, 0.12),
+                0 4px 16px -4px rgba(51, 55, 64, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            user-select: text;
+            /* Animación de expansión desde el interior del sobre */
+            transform: translateY(42vh) scale(0.68);
+            opacity: 0;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        }
+
+        .stage-opened .letter-document {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* Barra superior minimalista dentro del documento */
+        .doc-toolbar {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1.25rem;
+            background-color: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid #F1F2F4;
+            z-index: 10;
+        }
+
+        @media (min-width: 640px) {
+            .doc-toolbar {
+                padding: 1rem 2rem;
+            }
+        }
+
+        /* Indicador de progreso superior en gris medio */
+        .scroll-progress-bar {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background-color: var(--seal-bg);
+            transition: width 0.1s ease-out;
+        }
+
+        /* Área de desplazamiento fluido */
+        .doc-scroll-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 1.4rem 3.5rem;
+            scroll-behavior: smooth;
+        }
+
+        @media (min-width: 640px) {
+            .doc-scroll-container {
+                padding: 3rem 3.5rem 4.5rem;
+            }
+        }
+
+        /* Scrollbar limpio y discreto */
+        .doc-scroll-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .doc-scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .doc-scroll-container::-webkit-scrollbar-thumb {
+            background-color: #DCDFE5;
+            border-radius: 9999px;
+        }
+
+        .doc-scroll-container::-webkit-scrollbar-thumb:hover {
+            background-color: #B8BCC6;
+        }
+
+        /* Estilos tipográficos del cuerpo de la carta */
+        .prose-letter {
+            font-family: 'Caveat', cursive;
+            font-size: var(--reader-font-size, 1.42rem);
+            line-height: 1.65;
+            letter-spacing: 0.01em;
+            color: var(--text-primary);
+            transition: font-size 0.2s ease;
+        }
+
+        .prose-letter p {
+            margin-bottom: 1.35rem;
+            text-align: left;
+        }
+
+        /* Botones de control minimalistas */
+        .control-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            background-color: #F4F5F7;
+            border: 1px solid #E5E7EB;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+            cursor: pointer;
+        }
+
+        .control-pill:hover {
+            background-color: #E9EBEF;
+        }
+
+        .control-pill:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="appStage" class="viewport-stage">
+        <!-- Encabezado sutil en estado cerrado -->
+        <header class="top-hint">
+            <span class="inline-block text-[11px] uppercase tracking-[0.25em] text-[#6E7480] font-medium mb-1.5">
+                Correspondencia Privada
+            </span>
+            <h1 class="font-formal-title text-2xl sm:text-3xl font-bold uppercase text-[#333740]">
+                MIS ERRORES I
+            </h1>
+        </header>
+
+        <!-- Sobre horizontal en tonos de grises neutros escalonados -->
+        <div id="envelopeAssembly" class="envelope-assembly" role="button" tabindex="0" aria-label="Abrir sobre de Mis Errores I para Adri">
+            <div class="studio-shadow"></div>
+
+            <!-- Cuerpo base (#F2F3F5) -->
+            <div class="envelope-body"></div>
+
+            <!-- Pliego blanco interior que asoma al abrir -->
+            <div class="card-preview" aria-hidden="true">
+                <div class="flex items-center justify-between border-b border-[#F1F2F4] pb-2 mb-3">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-[#6E7480]">Para Adri</span>
+                    <span class="font-editorial text-sm font-semibold text-[#6E7480]">Mis Errores I</span>
+                </div>
+                <p class="font-handwriting text-lg text-[#333740] leading-snug line-clamp-3">
+                    Hola. Primero que nada, me presento: mi nombre es Melvin Elías Valencia Salazar, o como me suelen llamar, Elías...
+                </p>
+            </div>
+
+            <!-- Bolsillo frontal con solapas diferenciadas -->
+            <div class="envelope-pocket">
+                <div class="flap-left"></div>
+                <div class="flap-right"></div>
+                <!-- Líneas finas de doblez -->
+                <svg class="pocket-creases" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="0" y1="0" x2="53" y2="52" stroke="#CFD2D9" stroke-width="0.35" />
+                    <line x1="100" y1="0" x2="47" y2="52" stroke="#CFD2D9" stroke-width="0.35" />
+                    <line x1="0" y1="100" x2="50" y2="44" stroke="#CFD2D9" stroke-width="0.4" />
+                    <line x1="100" y1="100" x2="50" y2="44" stroke="#CFD2D9" stroke-width="0.4" />
+                </svg>
+                <div class="flap-bottom"></div>
+            </div>
+
+            <!-- Destinatario en la esquina inferior del sobre -->
+            <div class="envelope-recipient">
+                <p class="text-[10px] uppercase tracking-[0.18em] text-[#6E7480]">Destinataria</p>
+                <p class="font-editorial text-2xl sm:text-3xl font-semibold text-[#333740] leading-tight">Para Adri</p>
+            </div>
+
+            <!-- Solapa superior de cierre en gris medio-suave (#B8BCC6 -> #AEB3BE) -->
+            <div class="flap-top"></div>
+
+            <!-- Sello circular minimalista con la letra E -->
+            <button id="waxSealBtn" type="button" class="wax-seal-btn" aria-label="Toca el sello para abrir">
+                <span class="font-editorial text-white text-2xl font-bold tracking-normal select-none">E</span>
+            </button>
+        </div>
+
+        <!-- Indicación minimalista debajo del sobre -->
+        <div class="bottom-prompt">
+            <p class="text-xs sm:text-sm font-medium text-[#333740] tracking-wide">
+                Toca el sello para abrir
+            </p>
+            <p class="text-[11px] text-[#6E7480]">
+                De Melvin Elías Valencia Salazar
+            </p>
+        </div>
+
+        <!-- Capa de lectura desplegada -->
+        <section id="letterReaderLayer" class="letter-reader-layer" aria-hidden="true">
+            <article class="letter-document">
+                <!-- Barra superior de controles -->
+                <div class="doc-toolbar">
+                    <div class="flex items-center gap-2">
+                        <span class="font-editorial text-xl font-semibold text-[#333740]">Para Adri</span>
+                        <span class="text-[#CFD2D9]">•</span>
+                        <span class="text-xs uppercase tracking-[0.16em] text-[#6E7480]">Mis Errores I</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <!-- Selector minimalista de tamaño de texto A- / A+ -->
+                        <div class="inline-flex items-center rounded-full bg-[#F4F5F7] border border-[#E5E7EB] p-0.5" role="group" aria-label="Tamaño de texto">
+                            <button id="decreaseFontBtn" type="button" class="px-2.5 py-1 text-xs font-medium text-[#333740] hover:bg-white rounded-full transition" title="Reducir tamaño de letra">
+                                A-
+                            </button>
+                            <button id="increaseFontBtn" type="button" class="px-2.5 py-1 text-xs font-medium text-[#333740] hover:bg-white rounded-full transition" title="Aumentar tamaño de letra">
+                                A+
+                            </button>
+                        </div>
+
+                        <!-- Botón discreto para guardar en el sobre -->
+                        <button id="closeCardBtn" type="button" class="control-pill" title="Cerrar y guardar en el sobre">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                            </svg>
+                            <span class="hidden sm:inline">Guardar</span>
+                        </button>
+                    </div>
+
+                    <!-- Barra de progreso de lectura -->
+                    <div id="scrollProgressBar" class="scroll-progress-bar"></div>
+                </div>
+
+                <!-- Contenido completo de la carta -->
+                <div id="docScrollContainer" class="doc-scroll-container">
+                    <div class="max-w-[62ch] mx-auto">
+                        <!-- Encabezado editorial de la carta -->
+                        <header class="text-center mb-10 pb-8 border-b border-[#F1F2F4]">
+                            <p class="font-editorial text-xl sm:text-2xl text-[#6E7480] mb-1.5">
+                                Para Adri
+                            </p>
+                            <h2 class="font-formal-title text-3xl sm:text-4xl font-bold uppercase text-[#333740]">
+                                MIS ERRORES I
+                            </h2>
+                        </header>
+
+                        <!-- Cuerpo del texto corregido -->
+                        <div id="proseLetter" class="prose-letter">
+                            <p>
+                                Hola. Primero que nada, me presento: mi nombre es Melvin Elías Valencia Salazar, o como me suelen llamar, Elías, y vengo aquí delante de ti para darte a conocer todos mis errores; errores que, al parecer, fueron los que afectaron lo que nosotros tuvimos un tiempo atrás. La única manera de hacerlo es por medio de esta carta, la cual está escrita con toda sinceridad, honestidad y autenticidad.
+                            </p>
+
+                            <p>
+                                Como he dicho anteriormente y como hablamos en las cartas I y II, sé que esta vez es distinto. No vengo aquí pidiendo algo, sino más bien reconociendo mis errores; reconociendo lo malo que he hecho, lo que he pasado y cómo de manera negativa esto te afectó. Y no te culpo, pues... siempre he sido más un error que algo bueno en la vida de quien sea, siendo la última opción, la última esperanza y siendo a quien todos acuden. Y bueno, ¿qué puedo decir, no? Pues eso, nada. Vengo a reconocer cada error mío, a detalle, sin mentir ni disimular, sino con la verdad completa.
+                            </p>
+
+                            <p>
+                                Sé que al pasar todo este tiempo junto a ti, a pesar de mis errores, mis faltas, fallos e inseguridades, siempre traté de ser una buena persona. Sé que hoy a ti te ha de dar igual y no te culpo, pero ese no es el punto; el punto es que mis errores y todo lo demás son algo que hacen de mí la persona que soy. Sé que está mal, pero así es y así será. Sé que hay errores que puedes tratar, mas sin embargo hay errores que no se tratan con palabras, sino que viven arraigados a tu personalidad y presencia, aunque se pueden ir quitando conforme pasa el tiempo. Uno de mis principales errores es la falta de comunicación.
+                            </p>
+
+                            <!-- Sección 1 -->
+                            <div class="my-9 pt-2 text-center">
+                                <span class="inline-block w-8 h-[1px] bg-[#CFD2D9] align-middle mr-3"></span>
+                                <h3 class="inline-block font-editorial text-2xl sm:text-3xl font-semibold text-[#333740] align-middle">
+                                    La falta de comunicación
+                                </h3>
+                                <span class="inline-block w-8 h-[1px] bg-[#CFD2D9] align-middle ml-3"></span>
+                            </div>
+
+                            <p>
+                                Si bien no es un error muy grave que digamos, está muy, pero muy mal, y a pesar de todo era un error que conforme pasaba el tiempo se me fue quitando. Te preguntarás: ¿cómo se fue quitando si ni siquiera hablamos en persona? Y ese es el punto, Adri. Si bien la comunicación suele darse de manera personal frente a frente, no hay necesidad de que siempre sea así. Sé que en el fondo sabes que tengo razón, aunque por alguna razón aparente lo niegues o simplemente digas que no es así: «No hay necesidad de conocer a una persona físicamente para conocerla realmente». Son palabras mías, sí, pero eso no quita el hecho de que sean verdad. ¿Sabes por qué? Porque el solo hecho de haber interactuado con un extraño como yo te dio la suficiente confianza como para contarme cosas personales, hechos íntimos o simplemente cosas que para ti significan o significaban un montón, y a pesar de todo me tuviste confianza. Te conocí a través de una pantalla, sí; como tú dijiste, ni siquiera nos conocemos en persona y tienes razón. Sin embargo, te conocí lo suficiente y tú a mí, sin filtros ni detalles que omitir. Tal como me conociste soy en realidad: sin filtros, sin detalles ocultos, simple y sencillamente soy yo de la manera más transparente posible, sin dramas ni nada.
+                            </p>
+
+                            <p>
+                                Sé que mi falta de comunicación se debe y se debió a distintos factores que no sé si supiste entender a la perfección o si simplemente no los entendías en ese tiempo. No vengo aquí a justificar mis actos, de los cuales me arrepiento demasiado. Si bien dije en la carta II, uno de mis errores fue el hecho de no comunicarme contigo, aunque fuera con una nota, un texto, un mensaje de voz o algo que decirte para que tú avanzaras y siguieras adelante, o contarte sobre alguna sorpresa. Ese fue mi error: sorpresas tenía, y muchas. Una de ellas —y en mi opinión la más grande, citada en la carta II— era un megaproyecto que tenía, y mi error fue no decirte: «Te tengo una sorpresa para fin de año». Con ese mensaje, si bien no hubiera arreglado nada, te habría dado la esperanza y las ganas de seguir adelante aunque fuera un poco más para ver realmente de qué se trataba.
+                            </p>
+
+                            <p>
+                                Ese fue mi error, y muchos más, como el hecho de no decirte con toda sinceridad cómo realmente me sentía. Aunque contigo pasaba algo similar —es decir, retener los sentimientos, emociones, errores y fallas del uno hacia el otro sin comentarlos—, eso fue lo que poco a poco nos fue hundiendo más y más, al punto de llegar a pensar, creer y afirmar que ya no sentíamos nada el uno por el otro, donde todo era una rutina gris sin sentimientos ni emociones, donde todo parecía un pasatiempo más o una obligación en lugar de algo que te llene de energía y esperanzas. Sé perfectamente que fue uno de mis principales errores y que, de haberse solucionado, habríamos llegado más lejos o terminado en mejores términos.
+                            </p>
+
+                            <p>
+                                Realmente, en la carta II están los motivos por los que quiero volver a intentarlo contigo solo una vez más; una vez en la que, si volvemos a lo mismo, simplemente se termina todo. Sé que será distinto, porque todos cometemos, tenemos y estamos llenos de errores, pero será distinto porque se solucionarán de manera detenida, sin importar qué tan graves o leves sean: en el mismo día, en el mismo lugar, en la misma hora, en el mismo minuto y en el mismo instante en que sientas que se cometió ese error, ahí en ese preciso momento se hablará, tal como dice en la carta II. Mi error fue no comunicarme realmente contigo como tú hubieras querido, y así muchas cosas más.
+                            </p>
+
+                            <p>
+                                Sé que no hablas conmigo no porque te traiga recuerdos o cosas así, ni porque simplemente sientas algo más, sino por el hecho de que... soy yo. Soy yo a quien no le quieres hablar, ya que los motivos por los que todo terminó fueron un acto de impulso, la falta de comunicación y el parecer que todo era una rutina. Sin embargo, sabes que la confianza y lo que en realidad somos —lo más fuerte— no se rompió. Pero no es por eso, sino por el hecho de ser yo; ser yo quien una vez estuvo a tu lado y hoy está rogando. Si bien en el tiempo que estuvimos juntos y cuando terminó pensaste que era porque todo era rutinario, hoy no hablas conmigo aunque sé cómo son tus días: de lunes a martes sales con tus padres y de miércoles a domingo estás en casa, y aunque haces tus deberes, quehaceres del hogar y demás, siempre queda tiempo libre en el que buscas qué hacer. No te culpo, es lo que cualquier persona hace, pero hablar conmigo resulta muy difícil por el simple hecho de ser yo a quien le hablas. Perdóname, y tampoco te culpo; siempre he sido la última persona a quien le hablan y acuden. Sé que mis errores y la falta de comunicación ocasionaron esto, y sí quisiera volver a empezar desde cero, donde los errores sean parte del día a día, sí, pero donde se sepan resolver; no solo tratar, sino resolver definitivamente, como la falta de comunicación.
+                            </p>
+
+                            <!-- Sección 2 -->
+                            <div class="my-9 pt-2 text-center">
+                                <span class="inline-block w-8 h-[1px] bg-[#CFD2D9] align-middle mr-3"></span>
+                                <h3 class="inline-block font-editorial text-2xl sm:text-3xl font-semibold text-[#333740] align-middle">
+                                    Mi egoísmo
+                                </h3>
+                                <span class="inline-block w-8 h-[1px] bg-[#CFD2D9] align-middle ml-3"></span>
+                            </div>
+
+                            <p>
+                                Si bien mi egoísmo no era egoísmo puro como tal, sí formaba parte de él al actuar de manera protectora sin pensar si realmente era lo que tú querías, haciéndolo a mi manera y no como tú lo necesitabas. Ese fue mi error, además del anterior, y perdóname por cometer tantas faltas, tantos errores y tantas fallas que fueron por mi causa. Sé que hay muchos defectos en mí y en ti, sin importar la persona que seamos; sin embargo, estoy aquí reconociéndolos.
+                            </p>
+
+                            <p>
+                                Puedes preguntarte: ¿por qué hasta ahorita lo estás haciendo? Porque hay un dicho que dice: «Uno no sabe lo que tiene hasta que lo pierde». Y si bien el dicho tiene mucha razón, también hay que ver de qué manera se perdió, porque a veces todo se pierde por pequeños malentendidos, errores o acciones, y eso es lo difícil: que todo se derrumbe por cosas pequeñas que se pueden hablar, tratar y charlar sin tanta complicación. Y ¿qué pasó? Mi egoísmo te hizo sentir y entender que fui una mierda de persona, que fui un estúpido queriendo protegerte sin siquiera saber si era algo que tú querías o algo que realmente debía hacer.
+                            </p>
+
+                            <p>
+                                Perdóname por mis errores. Soy un chico con demasiados errores, errores que hacen de mí la persona que soy: alguien obstinado, inteligente, atento, detallista, meloso y cariñoso, pero también alguien algo enojado, algo celoso, alguien tonto; alguien a quien le cuesta decir cómo realmente se siente aun sabiendo que es necesario, alguien a quien le cuesta expresarse y demostrar afecto porque es su primera relación a distancia. Por eso mismo, este caos andante, este ente de destrucción quiere una oportunidad más, porque sabe que, a pesar de su personalidad caótica y desastrosa, no cometió un error grave; si bien cometió muchas faltas y errores, son errores que se pudieron tratar, mejorar y eliminar, pero no se le dio la oportunidad de hablar, expresarse ni dar una opinión o idea. Solo quiere eso: volver a intentarlo de nuevo, pero esta vez desde cero y siendo totalmente distinto, como está escrito en la carta II.
+                            </p>
+
+                            <p>
+                                Regresando al tema, sé bien que no hablas conmigo seguidamente por ser yo y por saber quién soy, y eso te genera el deseo de no hablar conmigo. Como te dije, no te preocupes: si bien tengo amigos a montones, nunca he tenido un amigo a quien verdaderamente decirle cómo me siento y cómo me quisiera sentir. La única persona con la que me podía expresar era contigo, y aunque no es ni era tu obligación, ahí estabas. ¿Sabes por qué? Porque sabes perfectamente que yo te tenía confianza a ti y tú a mí, y sabías que cuando estaba contigo de esa manera no era esa persona fuerte, chola, alta, con personalidad fría y egocéntrica, sino un niño al que le tocó madurar muy temprano; un niño que nunca sintió el afecto real de sus padres, al que criticaban si algo salía mal; un niño que se ve seguro de sí mismo por fuera, pero que por dentro siempre fue un inseguro que buscaba aparentar total seguridad sin estar seguro de sí mismo.
+                            </p>
+
+                            <p>
+                                Con esto te puedes dar cuenta de que no hay necesidad de conocer a una persona físicamente para conocerla muy bien, sino que solo con simples palabras que sientas que son genuinas te das cuenta de que entiendes, comprendes y conoces a esa persona. Mi egoísmo te hizo pensar que no me conoces realmente, y es verdad: no me conoces del todo porque puedo aparentar delante de ti ser alguien frío, despiadado y sin miedos, cuando en realidad solo soy una persona haciéndose la fuerte que quisiera quebrar en llanto diciendo cómo realmente se siente.
+                            </p>
+
+                            <p>
+                                Perdóname por eso y por causarte cosas que no eran. Yo solo estaba tratando de protegerte porque sé cómo se siente que te dejen con el amor en las manos o tirada, y si bien lo logré, no fue de la manera en que quería. Sé que a ti te puede dar igual, pero yo solo quiero lo que dice en la carta II: que me des esa oportunidad más, y ya, de demostrar cómo he cambiado, cómo he madurado más aún y cómo quiero hacer las cosas bien esta vez...
+                            </p>
+
+                            <p class="font-editorial text-2xl text-[#6E7480] mt-6">
+                                Continuará...
+                            </p>
+                        </div>
+
+                        <!-- Firma final -->
+                        <footer class="mt-12 pt-8 border-t border-[#F1F2F4] text-right">
+                            <p class="text-xs uppercase tracking-[0.18em] text-[#6E7480] mb-1.5">
+                                Atentamente,
+                            </p>
+                            <p class="font-editorial text-2xl sm:text-3xl font-semibold text-[#333740]">
+                                Melvin Elías Valencia Salazar (Elías)
+                            </p>
+                        </footer>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const appStage = document.getElementById('appStage');
+            const envelopeAssembly = document.getElementById('envelopeAssembly');
+            const waxSealBtn = document.getElementById('waxSealBtn');
+            const letterReaderLayer = document.getElementById('letterReaderLayer');
+            const closeCardBtn = document.getElementById('closeCardBtn');
+            const docScrollContainer = document.getElementById('docScrollContainer');
+            const scrollProgressBar = document.getElementById('scrollProgressBar');
+            const decreaseFontBtn = document.getElementById('decreaseFontBtn');
+            const increaseFontBtn = document.getElementById('increaseFontBtn');
+            const proseLetter = document.getElementById('proseLetter');
+
+            let isOpened = false;
+            let currentFontSize = 1.42; // rem adaptado a tipografía manuscrita
+            const minFontSize = 1.18;
+            const maxFontSize = 1.85;
+
+            function openEnvelope() {
+                if (isOpened) return;
+                isOpened = true;
+
+                // 1. Levanta el sello y rota la solapa superior en 3D
+                envelopeAssembly.classList.add('is-opened');
+
+                // 2. Despliega el documento editorial desde el interior del sobre
+                setTimeout(() => {
+                    appStage.classList.add('stage-opened');
+                    letterReaderLayer.setAttribute('aria-hidden', 'false');
+                }, 520);
+            }
+
+            function closeEnvelope() {
+                if (!isOpened) return;
+                isOpened = false;
+
+                // 1. Guarda el pliego hacia el interior del sobre
+                appStage.classList.remove('stage-opened');
+                letterReaderLayer.setAttribute('aria-hidden', 'true');
+
+                // 2. Cierra la solapa superior y restaura el sello
+                setTimeout(() => {
+                    envelopeAssembly.classList.remove('is-opened');
+                    docScrollContainer.scrollTop = 0;
+                    scrollProgressBar.style.width = '0%';
+                }, 460);
+            }
+
+            // Eventos de apertura
+            envelopeAssembly.addEventListener('click', openEnvelope);
+            waxSealBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEnvelope();
+            });
+
+            envelopeAssembly.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEnvelope();
+                }
+            });
+
+            // Eventos de cierre
+            closeCardBtn.addEventListener('click', closeEnvelope);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && isOpened) {
+                    closeEnvelope();
+                }
+            });
+
+            // Indicador de progreso de lectura
+            docScrollContainer.addEventListener('scroll', () => {
+                const { scrollTop, scrollHeight, clientHeight } = docScrollContainer;
+                const maxScroll = scrollHeight - clientHeight;
+                const percentage = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
+                scrollProgressBar.style.width = `${Math.min(100, Math.max(0, percentage))}%`;
+            });
+
+            // Controles de tamaño de fuente (A- / A+)
+            function updateFontSize() {
+                proseLetter.style.setProperty('--reader-font-size', `${currentFontSize.toFixed(2)}rem`);
+            }
+
+            decreaseFontBtn.addEventListener('click', () => {
+                if (currentFontSize > minFontSize) {
+                    currentFontSize = Math.max(minFontSize, currentFontSize - 0.08);
+                    updateFontSize();
+                }
+            });
+
+            increaseFontBtn.addEventListener('click', () => {
+                if (currentFontSize < maxFontSize) {
+                    currentFontSize = Math.min(maxFontSize, currentFontSize + 0.08);
+                    updateFontSize();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
